@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cure U Bot | Patient Vital Signs</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --navy: #102d50;
+            --blue: #2870f5;
+            --bg: #f3f7fb;
+            --text: #17263b;
+            --muted: #8290a1;
+            --line: #e7edf3;
+            --teal: #1aa99e;
+            --red: #df6268;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: Inter, Arial, sans-serif;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 208px;
+            background: var(--navy);
+            color: #d8e5f4;
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 22px 15px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 7px 35px;
+        }
+
+        .brand-mark {
+            width: 31px;
+            height: 31px;
+            border-radius: 10px;
+            background: #22b5c2;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: white;
+        }
+
+        .brand-sub {
+            font-size: 6px;
+            letter-spacing: 1.7px;
+            color: #8da9c8;
+            margin-top: 3px;
+        }
+
+        .nav-label {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: #7793b5;
+            font-weight: 700;
+            padding: 0 10px 12px;
+        }
+
+        .nav a {
+            height: 39px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 11px;
+            margin: 2px 0;
+            border-radius: 9px;
+            color: #b9cce1;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .nav a svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .nav a.active {
+            background: #1b416d;
+            color: white;
+            box-shadow: inset 2px 0 #3f8bff;
+        }
+
+        .nav a:hover {
+            background: #1b416d;
+        }
+
+        .count {
+            margin-left: auto;
+            background: #f05d69;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 6px;
+            font-size: 9px;
+        }
+
+        .side-bottom {
+            margin-top: auto;
+            border-top: 1px solid #244365;
+            padding-top: 12px;
+        }
+
+        .bot-chip {
+            background: #1b3a60;
+            border-radius: 9px;
+            padding: 11px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+
+        .bot-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #174f65;
+            color: #43c7c0;
+            display: grid;
+            place-items: center;
+        }
+
+        .bot-chip b {
+            display: block;
+            color: white;
+            font-size: 10px;
+        }
+
+        .bot-chip small {
+            font-size: 8px;
+            color: #9bb2cc;
+        }
+
+        .online-dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #2ac6a5;
+            margin-right: 4px;
+        }
+
+        .logout {
+            color: #a8bfd8;
+            text-decoration: none;
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            padding: 8px 10px;
+        }
+
+        .side-foot {
+            text-align: center;
+            color: #718aa9;
+            font-size: 8px;
+            margin-top: 18px;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 208px;
+            width: calc(100% - 208px);
+        }
+
+        /* HEADER */
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -.6px;
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #8b96a5;
+            margin-top: 7px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .lang,
+        .notification {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: #52647a;
+            font-size: 10px;
+        }
+
+        .notification {
+            position: relative;
+            padding: 7px;
+        }
+
+        .notification:after {
+            content: "";
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #e65c69;
+            border-radius: 50%;
+            right: 7px;
+            top: 6px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border-left: 1px solid var(--line);
+            padding-left: 14px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: #edf3ff;
+            color: #3475ed;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .profile b {
+            font-size: 10px;
+            display: block;
+        }
+
+        .profile small {
+            font-size: 8px;
+            color: #929cab;
+        }
+
+        /* CONTENT */
+
+        .content {
+            max-width: 1390px;
+            margin: auto;
+            padding: 20px 28px 30px;
+        }
+
+        .notice {
+            min-height: 34px;
+            border: 1px solid #dceafa;
+            background: #eff6ff;
+            border-radius: 7px;
+            color: #71839a;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 17px;
+            gap: 7px;
+        }
+
+        .notice svg {
+            width: 14px;
+            color: #4385ed;
+            flex-shrink: 0;
+        }
+
+        .notice strong {
+            color: #49617e;
+        }
+
+        /* SEARCH AND FILTER */
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 10px;
+        }
+
+        .search-box {
+            width: 257px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 0 10px;
+        }
+
+        .search-box svg {
+            width: 13px;
+            color: #8b96a5;
+        }
+
+        .search-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 9px;
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        .search-box input::placeholder {
+            color: #9ba5b1;
+        }
+
+        .filter-select {
+            height: 34px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 0 11px;
+            color: #52647a;
+            font-size: 9px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* PATIENT GRID */
+
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .patient-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 16px;
+            box-shadow: 0 3px 12px #1a38500a;
+            min-width: 0;
+        }
+
+        .patient-card.attention {
+            border-color: #efd0d2;
+        }
+
+        /* PATIENT INFORMATION */
+
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e9edf1;
+            gap: 10px;
+        }
+
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .patient-avatar {
+            width: 31px;
+            height: 31px;
+            border-radius: 9px;
+            background: #edf4ff;
+            color: #4381e8;
+            display: grid;
+            place-items: center;
+            font-size: 8px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .patient-name {
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .patient-id {
+            font-size: 7px;
+            color: #929eab;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 8px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .status.stable {
+            color: #159b82;
+            background: #eaf8f3;
+        }
+
+        .status.attention {
+            color: #d85b65;
+            background: #fff0f1;
+        }
+
+        .status-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* VITAL SIGNS */
+
+        .vitals {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 11px;
+        }
+
+        .vital-box {
+            border: 1px solid #e8edf1;
+            border-radius: 9px;
+            min-height: 87px;
+            padding: 10px;
+        }
+
+        .vital-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 7px;
+            color: #8793a1;
+            margin-bottom: 10px;
+        }
+
+        .vital-label svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .heart-icon {
+            color: #e46b70;
+        }
+
+        .temp-icon {
+            color: #25aaa3;
+        }
+
+        .oxygen-icon {
+            color: #20aaa0;
+        }
+
+        .vital-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #18283c;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .vital-value small {
+            font-size: 7px;
+            font-weight: 500;
+            color: #718096;
+        }
+
+        .vital-state {
+            font-size: 7px;
+            color: #199b83;
+        }
+
+        .vital-state.warning {
+            color: #d9676b;
+        }
+
+        /* HEART RATE TREND */
+
+        .trend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 9px 10px;
+            background: #fbfcfd;
+            border-radius: 7px;
+            min-height: 48px;
+        }
+
+        .trend-label {
+            min-width: 65px;
+        }
+
+        .trend-label b {
+            display: block;
+            font-size: 7px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .trend-label small {
+            display: block;
+            font-size: 6px;
+            color: #929eab;
+        }
+
+        .chart {
+            flex: 1;
+            width: 100%;
+            height: 34px;
+            overflow: visible;
+        }
+
+        .chart polyline {
+            fill: none;
+            stroke: #22a99f;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .attention .chart polyline {
+            stroke: #df666b;
+        }
+
+        /* NO RESULTS */
+
+        .no-results {
+            display: none;
+            background: white;
+            padding: 30px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            grid-column: 1 / -1;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1000px) {
+            .sidebar {
+                width: 185px;
+            }
+
+            .main {
+                margin-left: 185px;
+                width: calc(100% - 185px);
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .patient-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 62px;
+                padding: 18px 8px;
+            }
+
+            .brand {
+                padding: 0 7px 28px;
+            }
+
+            .brand-name,
+            .brand-sub,
+            .nav-label,
+            .nav a span,
+            .bot-chip>div:last-child,
+            .logout span,
+            .side-foot {
+                display: none;
+            }
+
+            .brand-mark {
+                width: 34px;
+            }
+
+            .nav a {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .nav a svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .bot-chip {
+                justify-content: center;
+                padding: 8px 3px;
+            }
+
+            .main {
+                margin-left: 62px;
+                width: calc(100% - 62px);
+            }
+
+            .topbar {
+                padding: 0 13px;
+                height: 68px;
+            }
+
+            .page-title {
+                font-size: 16px;
+            }
+
+            .subtitle {
+                font-size: 8px;
+            }
+
+            .profile {
+                display: none;
+            }
+
+            .content {
+                padding: 14px 10px;
+            }
+
+            .patient-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-card {
+                padding: 12px;
+            }
+
+            .vital-box {
+                padding: 8px;
+            }
+
+            .vital-value {
+                font-size: 14px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-mark">+</div>
+                <div>
+                    <div class="brand-name">Cure U Bot</div>
+                    <div class="brand-sub">SMART MEDICINE DELIVERY</div>
+                </div>
+            </div>
+
+            <div class="nav-label">WORKSPACE</div>
+
+            <nav class="nav">
+
+                <a href="#">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#">
+                    <i data-lucide="clipboard-list"></i>
+                    <span>Medication Tasks</span>
+                </a>
+
+                <a href="#">
+                    <i data-lucide="bot"></i>
+                    <span>Robot Monitoring</span>
+                </a>
+
+                <a class="active" href="#">
+                    <i data-lucide="heart-pulse"></i>
+                    <span>Patient Vital Signs</span>
+                </a>
+
+                <a href="#">
+                    <i data-lucide="bell"></i>
+                    <span>Alerts</span>
+                    <em class="count">3</em>
+                </a>
+
+                <a href="#">
+                    <i data-lucide="history"></i>
+                    <span>Delivery History</span>
+                </a>
+
+            </nav>
+
+            <div class="side-bottom">
+
+                <div class="bot-chip">
+                    <div class="bot-icon">
+                        <i data-lucide="bot" style="width:17px"></i>
+                    </div>
+
+                    <div>
+                        <b>Cure U Bot 01</b>
+                        <small>
+                            <span class="online-dot"></span>
+                            System online
+                        </small>
+                    </div>
+                </div>
+
+                <a class="logout" href="#">
+                    <i data-lucide="log-out" style="width:16px"></i>
+                    <span>Logout</span>
+                </a>
+
+                <div class="side-foot">
+                    Graduation Project · Demo v1.0
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main">
+
+            <!-- HEADER -->
+
+            <header class="topbar">
+
+                <div>
+                    <div class="page-title">Patient Vital Signs</div>
+
+                    <div class="subtitle">
+                        Review simulated patient sensor readings.
+                    </div>
+                </div>
+
+                <div class="top-actions">
+
+                    <button class="lang">عربية</button>
+
+                    <button class="notification">
+                        <i data-lucide="bell" style="width:15px"></i>
+                    </button>
+
+                    <div class="profile">
+
+                        <div class="avatar">NA</div>
+
+                        <div>
+                            <b>Dr. Nour Ali</b>
+                            <small>Hospital Staff</small>
+                        </div>
+
+                        <i data-lucide="chevron-right" style="width:14px"></i>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <section class="content">
+
+                <!-- DEMO NOTICE -->
+
+                <div class="notice">
+                    <i data-lucide="alert-triangle"></i>
+
+                    <strong>Simulated Demo Data</strong>
+                    — Readings do not come from real patients or connected medical devices.
+                </div>
+
+
+                <!-- SEARCH AND FILTER -->
+
+                <div class="toolbar">
+
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+
+                        <input type="text" id="searchInput" placeholder="Search patient ID or room...">
+                    </div>
+
+                    <select class="filter-select" id="filterSelect">
+                        <option value="all">All patients</option>
+                        <option value="stable">Stable</option>
+                        <option value="attention">Attention</option>
+                    </select>
+
+                </div>
+
+
+                <!-- PATIENT CARDS -->
+
+                <div class="patient-grid" id="patientGrid">
+
+
+                    <!-- PATIENT 1 -->
+
+                    <div class="patient-card" data-status="stable" data-search="omar hassan pt-1092 room 312">
+
+                        <div class="patient-header">
+
+                            <div class="patient-info">
+
+                                <div class="patient-avatar">OH</div>
+
+                                <div>
+                                    <div class="patient-name">Omar Hassan</div>
+                                    <div class="patient-id">PT-1092 · Room 312</div>
+                                </div>
+
+                            </div>
+
+                            <div class="status stable">
+                                <span class="status-dot"></span>
+                                Stable
+                            </div>
+
+                        </div>
+
+
+                        <div class="vitals">
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="activity" class="heart-icon"></i>
+                                    Heart rate
+                                </div>
+
+                                <div class="vital-value">
+                                    76 <small>BPM</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="thermometer" class="temp-icon"></i>
+                                    Temperature
+                                </div>
+
+                                <div class="vital-value">
+                                    36.8 <small>°C</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="droplet" class="oxygen-icon"></i>
+                                    Blood oxygen
+                                </div>
+
+                                <div class="vital-value">
+                                    98 <small>% SpO₂</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="trend">
+
+                            <div class="trend-label">
+                                <b>Heart rate trend</b>
+                                <small>Last 30 minutes</small>
+                            </div>
+
+                            <svg class="chart" viewBox="0 0 400 34" preserveAspectRatio="none">
+                                <polyline points="0,23 50,19 100,22 150,13 200,17 250,10 300,18 350,16 400,20" />
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PATIENT 2 -->
+
+                    <div class="patient-card" data-status="stable" data-search="mariam adel pt-1085 room 208">
+
+                        <div class="patient-header">
+
+                            <div class="patient-info">
+
+                                <div class="patient-avatar">MA</div>
+
+                                <div>
+                                    <div class="patient-name">Mariam Adel</div>
+                                    <div class="patient-id">PT-1085 · Room 208</div>
+                                </div>
+
+                            </div>
+
+                            <div class="status stable">
+                                <span class="status-dot"></span>
+                                Stable
+                            </div>
+
+                        </div>
+
+
+                        <div class="vitals">
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="activity" class="heart-icon"></i>
+                                    Heart rate
+                                </div>
+
+                                <div class="vital-value">
+                                    82 <small>BPM</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="thermometer" class="temp-icon"></i>
+                                    Temperature
+                                </div>
+
+                                <div class="vital-value">
+                                    37.1 <small>°C</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="droplet" class="oxygen-icon"></i>
+                                    Blood oxygen
+                                </div>
+
+                                <div class="vital-value">
+                                    97 <small>% SpO₂</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="trend">
+
+                            <div class="trend-label">
+                                <b>Heart rate trend</b>
+                                <small>Last 30 minutes</small>
+                            </div>
+
+                            <svg class="chart" viewBox="0 0 400 34" preserveAspectRatio="none">
+                                <polyline points="0,22 50,21 100,14 150,20 200,12 250,19 300,10 350,17 400,13" />
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PATIENT 3 -->
+
+                    <div class="patient-card attention" data-status="attention"
+                        data-search="youssef ali pt-1041 room 415">
+
+                        <div class="patient-header">
+
+                            <div class="patient-info">
+
+                                <div class="patient-avatar">YA</div>
+
+                                <div>
+                                    <div class="patient-name">Youssef Ali</div>
+                                    <div class="patient-id">PT-1041 · Room 415</div>
+                                </div>
+
+                            </div>
+
+                            <div class="status attention">
+                                <span class="status-dot"></span>
+                                Attention
+                            </div>
+
+                        </div>
+
+
+                        <div class="vitals">
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="activity" class="heart-icon"></i>
+                                    Heart rate
+                                </div>
+
+                                <div class="vital-value">
+                                    104 <small>BPM</small>
+                                </div>
+
+                                <div class="vital-state warning">Above normal</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="thermometer" class="temp-icon"></i>
+                                    Temperature
+                                </div>
+
+                                <div class="vital-value">
+                                    38.2 <small>°C</small>
+                                </div>
+
+                                <div class="vital-state warning">Elevated</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="droplet" class="oxygen-icon"></i>
+                                    Blood oxygen
+                                </div>
+
+                                <div class="vital-value">
+                                    93 <small>% SpO₂</small>
+                                </div>
+
+                                <div class="vital-state warning">Below normal</div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="trend">
+
+                            <div class="trend-label">
+                                <b>Heart rate trend</b>
+                                <small>Last 30 minutes</small>
+                            </div>
+
+                            <svg class="chart" viewBox="0 0 400 34" preserveAspectRatio="none">
+                                <polyline points="0,25 50,16 100,23 150,10 200,20 250,8 300,19 350,9 400,16" />
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PATIENT 4 -->
+
+                    <div class="patient-card" data-status="stable" data-search="nour ahmed pt-1037 room 126">
+
+                        <div class="patient-header">
+
+                            <div class="patient-info">
+
+                                <div class="patient-avatar">NA</div>
+
+                                <div>
+                                    <div class="patient-name">Nour Ahmed</div>
+                                    <div class="patient-id">PT-1037 · Room 126</div>
+                                </div>
+
+                            </div>
+
+                            <div class="status stable">
+                                <span class="status-dot"></span>
+                                Stable
+                            </div>
+
+                        </div>
+
+
+                        <div class="vitals">
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="activity" class="heart-icon"></i>
+                                    Heart rate
+                                </div>
+
+                                <div class="vital-value">
+                                    72 <small>BPM</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="thermometer" class="temp-icon"></i>
+                                    Temperature
+                                </div>
+
+                                <div class="vital-value">
+                                    36.6 <small>°C</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+
+                            <div class="vital-box">
+
+                                <div class="vital-label">
+                                    <i data-lucide="droplet" class="oxygen-icon"></i>
+                                    Blood oxygen
+                                </div>
+
+                                <div class="vital-value">
+                                    99 <small>% SpO₂</small>
+                                </div>
+
+                                <div class="vital-state">Normal range</div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="trend">
+
+                            <div class="trend-label">
+                                <b>Heart rate trend</b>
+                                <small>Last 30 minutes</small>
+                            </div>
+
+                            <svg class="chart" viewBox="0 0 400 34" preserveAspectRatio="none">
+                                <polyline points="0,22 50,18 100,21 150,17 200,20 250,16 300,20 350,15 400,19" />
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+                    <div class="no-results" id="noResults">
+                        No patients found.
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        lucide.createIcons();
+
+
+        // SEARCH FUNCTION
+
+        const searchInput = document.getElementById("searchInput");
+
+        const filterSelect = document.getElementById("filterSelect");
+
+        const patientCards = document.querySelectorAll(".patient-card");
+
+        const noResults = document.getElementById("noResults");
+
+
+        function filterPatients() {
+
+            const searchValue = searchInput.value.toLowerCase().trim();
+
+            const filterValue = filterSelect.value;
+
+            let visibleCount = 0;
+
+            patientCards.forEach(card => {
+
+                const patientInfo = card.dataset.search;
+
+                const patientStatus = card.dataset.status;
+
+                const matchesSearch = patientInfo.includes(searchValue);
+
+                const matchesFilter =
+                    filterValue === "all" ||
+                    patientStatus === filterValue;
+
+                if (matchesSearch && matchesFilter) {
+
+                    card.style.display = "block";
+
+                    visibleCount++;
+
+                } else {
+
+                    card.style.display = "none";
+
+                }
+
+            });
+
+            noResults.style.display =
+                visibleCount === 0 ? "block" : "none";
+
+        }
+
+
+        // EVENT LISTENERS
+
+        searchInput.addEventListener("input", filterPatients);
+
+        filterSelect.addEventListener("change", filterPatients);
+
+    </script>
+
+</body>
+
+</html>

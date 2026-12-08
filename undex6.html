@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cure U Bot | Alerts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --navy: #102d50;
+            --blue: #2870f5;
+            --bg: #f3f7fb;
+            --text: #17263b;
+            --muted: #8290a1;
+            --line: #e7edf3;
+            --red: #df6268;
+            --orange: #d99a38;
+            --teal: #1aa99e;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: Inter, Arial, sans-serif;
+            color: var(--text);
+            font-size: 13px
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 208px;
+            background: var(--navy);
+            color: #d8e5f4;
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 22px 15px 16px;
+            display: flex;
+            flex-direction: column
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 7px 35px
+        }
+
+        .brand-mark {
+            width: 31px;
+            height: 31px;
+            border-radius: 10px;
+            background: #22b5c2;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            font-weight: 700
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: white
+        }
+
+        .brand-sub {
+            font-size: 6px;
+            letter-spacing: 1.7px;
+            color: #8da9c8;
+            margin-top: 3px
+        }
+
+        .nav-label {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: #7793b5;
+            font-weight: 700;
+            padding: 0 10px 12px
+        }
+
+        .nav a {
+            height: 39px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 11px;
+            margin: 2px 0;
+            border-radius: 9px;
+            color: #b9cce1;
+            text-decoration: none;
+            font-size: 12px
+        }
+
+        .nav a svg {
+            width: 16px;
+            height: 16px
+        }
+
+        .nav a.active,
+        .nav a:hover {
+            background: #1b416d;
+            color: white
+        }
+
+        .nav a.active {
+            box-shadow: inset 2px 0 #3f8bff
+        }
+
+        .count {
+            margin-left: auto;
+            background: #f05d69;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 6px;
+            font-size: 9px
+        }
+
+        .side-bottom {
+            margin-top: auto;
+            border-top: 1px solid #244365;
+            padding-top: 12px
+        }
+
+        .bot-chip {
+            background: #1b3a60;
+            border-radius: 9px;
+            padding: 11px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px
+        }
+
+        .bot-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #174f65;
+            color: #43c7c0;
+            display: grid;
+            place-items: center
+        }
+
+        .bot-chip b {
+            display: block;
+            color: white;
+            font-size: 10px
+        }
+
+        .bot-chip small {
+            font-size: 8px;
+            color: #9bb2cc
+        }
+
+        .online-dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #2ac6a5;
+            margin-right: 4px
+        }
+
+        .logout {
+            color: #a8bfd8;
+            text-decoration: none;
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            padding: 8px 10px
+        }
+
+        .side-foot {
+            text-align: center;
+            color: #718aa9;
+            font-size: 8px;
+            margin-top: 18px
+        }
+
+        .main {
+            margin-left: 208px;
+            width: calc(100% - 208px)
+        }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 600
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #8b96a5;
+            margin-top: 7px
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 13px
+        }
+
+        .lang,
+        .notification {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: #52647a;
+            font-size: 10px
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border-left: 1px solid var(--line);
+            padding-left: 14px
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: #edf3ff;
+            color: #3475ed;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 10px
+        }
+
+        .profile b {
+            font-size: 10px;
+            display: block
+        }
+
+        .profile small {
+            font-size: 8px;
+            color: #929cab
+        }
+
+        .content {
+            max-width: 1390px;
+            margin: auto;
+            padding: 22px 28px 30px
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+            gap: 10px
+        }
+
+        .page-heading h2 {
+            font-size: 14px;
+            margin: 0 0 5px
+        }
+
+        .page-heading p {
+            font-size: 9px;
+            color: var(--muted);
+            margin: 0
+        }
+
+        .primary-btn {
+            border: 0;
+            background: var(--blue);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .primary-btn svg {
+            width: 13px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+            margin-bottom: 18px
+        }
+
+        .stat {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 11px
+        }
+
+        .stat-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center
+        }
+
+        .stat-icon svg {
+            width: 17px
+        }
+
+        .red-bg {
+            background: #fff0f1;
+            color: #df6268
+        }
+
+        .orange-bg {
+            background: #fff7e9;
+            color: #d99a38
+        }
+
+        .blue-bg {
+            background: #eef5ff;
+            color: #4384ed
+        }
+
+        .green-bg {
+            background: #eaf9f6;
+            color: #1aa99e
+        }
+
+        .stat small {
+            display: block;
+            color: #8792a0;
+            font-size: 8px;
+            margin-bottom: 5px
+        }
+
+        .stat b {
+            font-size: 17px
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 13px;
+            flex-wrap: wrap
+        }
+
+        .filter {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #667589;
+            font-size: 9px;
+            cursor: pointer
+        }
+
+        .filter.active {
+            background: #edf4ff;
+            color: #2870f5;
+            border-color: #cbdcff
+        }
+
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .alert-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 15px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start
+        }
+
+        .alert-card.reviewed {
+            opacity: .55
+        }
+
+        .alert-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0
+        }
+
+        .alert-icon svg {
+            width: 17px
+        }
+
+        .alert-icon.critical {
+            background: #fff0f1;
+            color: #df6268
+        }
+
+        .alert-icon.warning {
+            background: #fff7e9;
+            color: #d99a38
+        }
+
+        .alert-icon.info {
+            background: #eef5ff;
+            color: #4384ed
+        }
+
+        .alert-body {
+            flex: 1;
+            min-width: 0
+        }
+
+        .alert-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .alert-title {
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .alert-time {
+            font-size: 8px;
+            color: #99a3af
+        }
+
+        .alert-description {
+            font-size: 9px;
+            color: #748295;
+            line-height: 1.6;
+            margin: 7px 0 10px
+        }
+
+        .alert-footer {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .tag {
+            font-size: 8px;
+            border-radius: 20px;
+            padding: 4px 8px;
+            font-weight: 600
+        }
+
+        .tag.critical {
+            background: #fff0f1;
+            color: #d85c65
+        }
+
+        .tag.warning {
+            background: #fff7e9;
+            color: #bd862f
+        }
+
+        .tag.info {
+            background: #eef5ff;
+            color: #4384ed
+        }
+
+        .patient-tag {
+            font-size: 8px;
+            color: #8792a0
+        }
+
+        .review-btn {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 6px;
+            padding: 6px 9px;
+            font-size: 8px;
+            color: #64748b;
+            cursor: pointer
+        }
+
+        .empty {
+            display: none;
+            text-align: center;
+            background: white;
+            border: 1px solid var(--line);
+            padding: 30px;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        @media(max-width:1000px) {
+            .sidebar {
+                width: 185px
+            }
+
+            .main {
+                margin-left: 185px;
+                width: calc(100% - 185px)
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .content {
+                padding: 18px
+            }
+        }
+
+        @media(max-width:650px) {
+            .sidebar {
+                width: 62px;
+                padding: 18px 8px
+            }
+
+            .brand {
+                padding: 0 7px 28px
+            }
+
+            .brand-name,
+            .brand-sub,
+            .nav-label,
+            .nav a span,
+            .bot-chip>div:last-child,
+            .logout span,
+            .side-foot {
+                display: none
+            }
+
+            .brand-mark {
+                width: 34px
+            }
+
+            .nav a {
+                justify-content: center;
+                padding: 0
+            }
+
+            .bot-chip {
+                justify-content: center;
+                padding: 8px 3px
+            }
+
+            .main {
+                margin-left: 62px;
+                width: calc(100% - 62px)
+            }
+
+            .topbar {
+                padding: 0 13px;
+                height: 68px
+            }
+
+            .page-title {
+                font-size: 16px
+            }
+
+            .profile {
+                display: none
+            }
+
+            .content {
+                padding: 14px 10px
+            }
+
+            .stats {
+                gap: 8px
+            }
+
+            .stat {
+                padding: 9px;
+                gap: 7px
+            }
+
+            .stat b {
+                font-size: 14px
+            }
+
+            .page-heading {
+                align-items: flex-start
+            }
+
+            .alert-card {
+                padding: 11px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">+</div>
+                <div>
+                    <div class="brand-name">Cure U Bot</div>
+                    <div class="brand-sub">SMART MEDICINE DELIVERY</div>
+                </div>
+            </div>
+            <div class="nav-label">WORKSPACE</div>
+            <nav class="nav">
+                <a href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="medication-tasks.html"><i data-lucide="clipboard-list"></i><span>Medication Tasks</span></a>
+                <a href="robot-monitoring.html"><i data-lucide="bot"></i><span>Robot Monitoring</span></a>
+                <a href="patient-vital-signs.html"><i data-lucide="heart-pulse"></i><span>Patient Vital Signs</span></a>
+                <a class="active" href="alerts.html"><i data-lucide="bell"></i><span>Alerts</span><em class="count"
+                        id="sideCount">3</em></a>
+                <a href="delivery-history.html"><i data-lucide="history"></i><span>Delivery History</span></a>
+            </nav>
+            <div class="side-bottom">
+                <div class="bot-chip">
+                    <div class="bot-icon"><i data-lucide="bot" style="width:17px"></i></div>
+                    <div><b>Cure U Bot 01</b><small><span class="online-dot"></span>System online</small></div>
+                </div>
+                <a class="logout" href="#"><i data-lucide="log-out" style="width:16px"></i><span>Logout</span></a>
+                <div class="side-foot">Graduation Project · Demo v1.0</div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <div class="page-title">Alerts</div>
+                    <div class="subtitle">Monitor system notifications and important events.</div>
+                </div>
+                <div class="top-actions">
+                    <button class="lang">عربية</button>
+                    <button class="notification"><i data-lucide="bell" style="width:15px"></i></button>
+                    <div class="profile">
+                        <div class="avatar">NA</div>
+                        <div><b>Dr. Nour Ali</b><small>Hospital Staff</small></div><i data-lucide="chevron-right"
+                            style="width:14px"></i>
+                    </div>
+                </div>
+            </header>
+
+            <section class="content">
+                <div class="page-heading">
+                    <div>
+                        <h2>System Alerts</h2>
+                        <p>Review robot, patient and delivery notifications.</p>
+                    </div>
+                    <button class="primary-btn" id="reviewAll"><i data-lucide="check-check"></i>Mark all as
+                        reviewed</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-icon red-bg"><i data-lucide="alert-circle"></i></div>
+                        <div><small>Critical Alerts</small><b id="criticalCount">1</b></div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon orange-bg"><i data-lucide="alert-triangle"></i></div>
+                        <div><small>Warnings</small><b id="warningCount">1</b></div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon blue-bg"><i data-lucide="info"></i></div>
+                        <div><small>Information</small><b id="infoCount">1</b></div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon green-bg"><i data-lucide="check-circle"></i></div>
+                        <div><small>Reviewed</small><b id="reviewedCount">0</b></div>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <button class="filter active" data-filter="all">All Alerts</button>
+                    <button class="filter" data-filter="critical">Critical</button>
+                    <button class="filter" data-filter="warning">Warnings</button>
+                    <button class="filter" data-filter="info">Information</button>
+                    <button class="filter" data-filter="unreviewed">Unreviewed</button>
+                </div>
+
+                <div class="alert-list" id="alertList">
+
+                    <article class="alert-card" data-type="critical">
+                        <div class="alert-icon critical"><i data-lucide="heart-pulse"></i></div>
+                        <div class="alert-body">
+                            <div class="alert-top"><span class="alert-title">Patient Vital Signs Require
+                                    Attention</span><span class="alert-time">10:32 AM · Today</span></div>
+                            <p class="alert-description">Patient Youssef Ali (PT-1041), Room 415, has readings that
+                                require staff review. Please check the patient record and verify the sensor readings.
+                            </p>
+                            <div class="alert-footer"><span class="tag critical">Critical</span><span
+                                    class="patient-tag">Patient: PT-1041 · Room 415</span><button
+                                    class="review-btn">Mark as reviewed</button></div>
+                        </div>
+                    </article>
+
+                    <article class="alert-card" data-type="warning">
+                        <div class="alert-icon warning"><i data-lucide="battery-low"></i></div>
+                        <div class="alert-body">
+                            <div class="alert-top"><span class="alert-title">Robot Battery Level Is Low</span><span
+                                    class="alert-time">10:18 AM · Today</span></div>
+                            <p class="alert-description">Cure U Bot 01 battery level has reached 18%. Consider returning
+                                the robot to its charging station after the current delivery.</p>
+                            <div class="alert-footer"><span class="tag warning">Warning</span><span
+                                    class="patient-tag">Robot: Cure U Bot 01</span><button class="review-btn">Mark as
+                                    reviewed</button></div>
+                        </div>
+                    </article>
+
+                    <article class="alert-card" data-type="info">
+                        <div class="alert-icon info"><i data-lucide="check-circle"></i></div>
+                        <div class="alert-body">
+                            <div class="alert-top"><span class="alert-title">Medication Delivery Completed</span><span
+                                    class="alert-time">09:55 AM · Today</span></div>
+                            <p class="alert-description">Delivery task MD-2047 was completed successfully. The medicine
+                                was delivered to Room 208.</p>
+                            <div class="alert-footer"><span class="tag info">Information</span><span
+                                    class="patient-tag">Task: MD-2047 · Room 208</span><button class="review-btn">Mark
+                                    as reviewed</button></div>
+                        </div>
+                    </article>
+
+                </div>
+                <div class="empty" id="empty">No alerts found in this category.</div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const cards = [...document.querySelectorAll(".alert-card")];
+        const filters = document.querySelectorAll(".filter");
+        let currentFilter = "all";
+
+        function updateCounts() {
+            document.getElementById("criticalCount").textContent = cards.filter(c => c.dataset.type === "critical" && !c.classList.contains("reviewed")).length;
+            document.getElementById("warningCount").textContent = cards.filter(c => c.dataset.type === "warning" && !c.classList.contains("reviewed")).length;
+            document.getElementById("infoCount").textContent = cards.filter(c => c.dataset.type === "info" && !c.classList.contains("reviewed")).length;
+            document.getElementById("reviewedCount").textContent = cards.filter(c => c.classList.contains("reviewed")).length;
+            document.getElementById("sideCount").textContent = cards.filter(c => !c.classList.contains("reviewed")).length;
+        }
+
+        function applyFilter() {
+            let visible = 0;
+            cards.forEach(card => {
+                const type = card.dataset.type;
+                const reviewed = card.classList.contains("reviewed");
+                const show = currentFilter === "all" ||
+                    currentFilter === type ||
+                    (currentFilter === "unreviewed" && !reviewed);
+                card.style.display = show ? "flex" : "none";
+                if (show) visible++;
+            });
+            document.getElementById("empty").style.display = visible ? "none" : "block";
+        }
+
+        filters.forEach(button => {
+            button.addEventListener("click", () => {
+                filters.forEach(b => b.classList.remove("active"));
+                button.classList.add("active");
+                currentFilter = button.dataset.filter;
+                applyFilter();
+            });
+        });
+
+        cards.forEach(card => {
+            card.querySelector(".review-btn").addEventListener("click", () => {
+                card.classList.add("reviewed");
+                card.querySelector(".review-btn").textContent = "Reviewed";
+                card.querySelector(".review-btn").disabled = true;
+                updateCounts();
+                applyFilter();
+            });
+        });
+
+        document.getElementById("reviewAll").addEventListener("click", () => {
+            cards.forEach(card => {
+                card.classList.add("reviewed");
+                const button = card.querySelector(".review-btn");
+                button.textContent = "Reviewed";
+                button.disabled = true;
+            });
+            updateCounts();
+            applyFilter();
+        });
+
+        updateCounts();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cure U Bot | Delivery History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --navy: #102d50;
+            --blue: #2870f5;
+            --bg: #f3f7fb;
+            --text: #17263b;
+            --muted: #8290a1;
+            --line: #e7edf3;
+            --teal: #1aa99e
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: Inter, Arial, sans-serif;
+            color: var(--text);
+            font-size: 13px
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 208px;
+            background: var(--navy);
+            color: #d8e5f4;
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 22px 15px 16px;
+            display: flex;
+            flex-direction: column
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 7px 35px
+        }
+
+        .brand-mark {
+            width: 31px;
+            height: 31px;
+            border-radius: 10px;
+            background: #22b5c2;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            font-weight: 700
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: white
+        }
+
+        .brand-sub {
+            font-size: 6px;
+            letter-spacing: 1.7px;
+            color: #8da9c8;
+            margin-top: 3px
+        }
+
+        .nav-label {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: #7793b5;
+            font-weight: 700;
+            padding: 0 10px 12px
+        }
+
+        .nav a {
+            height: 39px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 11px;
+            margin: 2px 0;
+            border-radius: 9px;
+            color: #b9cce1;
+            text-decoration: none;
+            font-size: 12px
+        }
+
+        .nav a svg {
+            width: 16px;
+            height: 16px
+        }
+
+        .nav a.active,
+        .nav a:hover {
+            background: #1b416d;
+            color: white
+        }
+
+        .nav a.active {
+            box-shadow: inset 2px 0 #3f8bff
+        }
+
+        .count {
+            margin-left: auto;
+            background: #f05d69;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 6px;
+            font-size: 9px
+        }
+
+        .side-bottom {
+            margin-top: auto;
+            border-top: 1px solid #244365;
+            padding-top: 12px
+        }
+
+        .bot-chip {
+            background: #1b3a60;
+            border-radius: 9px;
+            padding: 11px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px
+        }
+
+        .bot-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #174f65;
+            color: #43c7c0;
+            display: grid;
+            place-items: center
+        }
+
+        .bot-chip b {
+            display: block;
+            color: white;
+            font-size: 10px
+        }
+
+        .bot-chip small {
+            font-size: 8px;
+            color: #9bb2cc
+        }
+
+        .online-dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #2ac6a5;
+            margin-right: 4px
+        }
+
+        .logout {
+            color: #a8bfd8;
+            text-decoration: none;
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            padding: 8px 10px
+        }
+
+        .side-foot {
+            text-align: center;
+            color: #718aa9;
+            font-size: 8px;
+            margin-top: 18px
+        }
+
+        .main {
+            margin-left: 208px;
+            width: calc(100% - 208px)
+        }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 600
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #8b96a5;
+            margin-top: 7px
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 13px
+        }
+
+        .lang,
+        .notification {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: #52647a;
+            font-size: 10px
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border-left: 1px solid var(--line);
+            padding-left: 14px
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: #edf3ff;
+            color: #3475ed;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 10px
+        }
+
+        .profile b {
+            font-size: 10px;
+            display: block
+        }
+
+        .profile small {
+            font-size: 8px;
+            color: #929cab
+        }
+
+        .content {
+            max-width: 1390px;
+            margin: auto;
+            padding: 22px 28px 30px
+        }
+
+        .section-title {
+            font-size: 14px;
+            margin: 0 0 5px
+        }
+
+        .section-subtitle {
+            font-size: 9px;
+            color: var(--muted);
+            margin: 0 0 18px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+            margin-bottom: 18px
+        }
+
+        .stat {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 11px
+        }
+
+        .stat-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center
+        }
+
+        .stat-icon svg {
+            width: 17px
+        }
+
+        .green {
+            background: #eaf9f6;
+            color: #1aa99e
+        }
+
+        .blue {
+            background: #eef5ff;
+            color: #4384ed
+        }
+
+        .yellow {
+            background: #fff8e9;
+            color: #dba63c
+        }
+
+        .purple {
+            background: #f4efff;
+            color: #8966d5
+        }
+
+        .stat small {
+            display: block;
+            color: #8792a0;
+            font-size: 8px;
+            margin-bottom: 5px
+        }
+
+        .stat b {
+            font-size: 17px
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 13px;
+            flex-wrap: wrap
+        }
+
+        .search {
+            height: 35px;
+            width: 240px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 10px
+        }
+
+        .search svg {
+            width: 14px;
+            color: #8995a4
+        }
+
+        .search input {
+            border: 0;
+            outline: 0;
+            width: 100%;
+            font: inherit;
+            font-size: 9px
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .controls select,
+        .controls button {
+            height: 35px;
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 8px;
+            padding: 0 11px;
+            color: #667589;
+            font-size: 9px;
+            cursor: pointer
+        }
+
+        .table-panel {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px #1a38500a
+        }
+
+        .table-head {
+            padding: 16px 17px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .table-head h3 {
+            font-size: 12px;
+            margin: 0
+        }
+
+        .table-head span {
+            font-size: 8px;
+            color: #8c98a6
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px
+        }
+
+        th {
+            text-align: left;
+            background: #fafbfd;
+            color: #8491a0;
+            font-size: 8px;
+            font-weight: 600;
+            padding: 13px 14px;
+            white-space: nowrap
+        }
+
+        td {
+            padding: 14px;
+            border-top: 1px solid #edf0f3;
+            font-size: 9px;
+            white-space: nowrap
+        }
+
+        .patient b,
+        .medicine b {
+            display: block;
+            font-size: 9px;
+            margin-bottom: 4px
+        }
+
+        .patient small,
+        .medicine small {
+            font-size: 8px;
+            color: #8c98a6
+        }
+
+        .status {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 5px 9px;
+            font-size: 8px;
+            font-weight: 600
+        }
+
+        .status.completed {
+            background: #eaf8f3;
+            color: #159b82
+        }
+
+        .status.pending {
+            background: #fff7e9;
+            color: #bd862f
+        }
+
+        .status.failed {
+            background: #fff0f1;
+            color: #d85c65
+        }
+
+        .action {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 6px;
+            padding: 6px 9px;
+            color: #58718f;
+            font-size: 8px;
+            cursor: pointer
+        }
+
+        .empty {
+            display: none;
+            padding: 30px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .footer {
+            padding: 13px 16px;
+            border-top: 1px solid var(--line);
+            font-size: 8px;
+            color: #8b97a5;
+            display: flex;
+            justify-content: space-between
+        }
+
+        @media(max-width:1000px) {
+            .sidebar {
+                width: 185px
+            }
+
+            .main {
+                margin-left: 185px;
+                width: calc(100% - 185px)
+            }
+
+            .content {
+                padding: 18px
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media(max-width:650px) {
+            .sidebar {
+                width: 62px;
+                padding: 18px 8px
+            }
+
+            .brand {
+                padding: 0 7px 28px
+            }
+
+            .brand-name,
+            .brand-sub,
+            .nav-label,
+            .nav a span,
+            .bot-chip>div:last-child,
+            .logout span,
+            .side-foot {
+                display: none
+            }
+
+            .brand-mark {
+                width: 34px
+            }
+
+            .nav a {
+                justify-content: center;
+                padding: 0
+            }
+
+            .bot-chip {
+                justify-content: center;
+                padding: 8px 3px
+            }
+
+            .main {
+                margin-left: 62px;
+                width: calc(100% - 62px)
+            }
+
+            .topbar {
+                padding: 0 13px;
+                height: 68px
+            }
+
+            .page-title {
+                font-size: 16px
+            }
+
+            .profile {
+                display: none
+            }
+
+            .content {
+                padding: 14px 10px
+            }
+
+            .stats {
+                gap: 8px
+            }
+
+            .stat {
+                padding: 9px;
+                gap: 7px
+            }
+
+            .stat b {
+                font-size: 14px
+            }
+
+            .toolbar {
+                align-items: stretch
+            }
+
+            .search {
+                width: 100%
+            }
+
+            .controls {
+                width: 100%
+            }
+
+            .controls select {
+                flex: 1
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">+</div>
+                <div>
+                    <div class="brand-name">Cure U Bot</div>
+                    <div class="brand-sub">SMART MEDICINE DELIVERY</div>
+                </div>
+            </div>
+            <div class="nav-label">WORKSPACE</div>
+            <nav class="nav">
+                <a href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="medication-tasks.html"><i data-lucide="clipboard-list"></i><span>Medication Tasks</span></a>
+                <a href="robot-monitoring.html"><i data-lucide="bot"></i><span>Robot Monitoring</span></a>
+                <a href="patient-vital-signs.html"><i data-lucide="heart-pulse"></i><span>Patient Vital Signs</span></a>
+                <a href="alerts.html"><i data-lucide="bell"></i><span>Alerts</span><em class="count">3</em></a>
+                <a class="active" href="delivery-history.html"><i data-lucide="history"></i><span>Delivery
+                        History</span></a>
+            </nav>
+            <div class="side-bottom">
+                <div class="bot-chip">
+                    <div class="bot-icon"><i data-lucide="bot" style="width:17px"></i></div>
+                    <div><b>Cure U Bot 01</b><small><span class="online-dot"></span>System online</small></div>
+                </div>
+                <a class="logout" href="#"><i data-lucide="log-out" style="width:16px"></i><span>Logout</span></a>
+                <div class="side-foot">Graduation Project · Demo v1.0</div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <div class="page-title">Delivery History</div>
+                    <div class="subtitle">Track and review previous medication deliveries.</div>
+                </div>
+                <div class="top-actions">
+                    <button class="lang">عربية</button>
+                    <button class="notification"><i data-lucide="bell" style="width:15px"></i></button>
+                    <div class="profile">
+                        <div class="avatar">NA</div>
+                        <div><b>Dr. Nour Ali</b><small>Hospital Staff</small></div><i data-lucide="chevron-right"
+                            style="width:14px"></i>
+                    </div>
+                </div>
+            </header>
+
+            <section class="content">
+                <h2 class="section-title">Delivery Overview</h2>
+                <p class="section-subtitle">Summary of medication delivery activity.</p>
+
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-icon green"><i data-lucide="check-circle"></i></div>
+                        <div><small>Completed Deliveries</small><b>128</b></div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon blue"><i data-lucide="truck"></i></div>
+                        <div><small>Total Deliveries</small><b>142</b></div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon yellow"><i data-lucide="clock"></i></div>
+                        <div><small>Pending Deliveries</small><b>8</b></div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon purple"><i data-lucide="timer"></i></div>
+                        <div><small>Average Delivery Time</small><b>6.5 min</b></div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search"><i data-lucide="search"></i><input id="searchInput"
+                            placeholder="Search task, patient or medicine..."></div>
+                    <div class="controls">
+                        <select id="statusFilter">
+                            <option value="all">All statuses</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                        <select id="dateFilter">
+                            <option value="all">All dates</option>
+                            <option value="today">Today</option>
+                            <option value="yesterday">Yesterday</option>
+                        </select>
+                        <button id="resetBtn">Reset filters</button>
+                    </div>
+                </div>
+
+                <div class="table-panel">
+                    <div class="table-head">
+                        <h3>Medication Delivery Records</h3><span id="recordCount">6 records</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Task ID</th>
+                                    <th>Patient</th>
+                                    <th>Medication</th>
+                                    <th>Destination</th>
+                                    <th>Date & Time</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody">
+
+                                <tr data-status="completed" data-date="today"
+                                    data-search="md-2047 omar hassan ceftriaxone 1g room 312">
+                                    <td><b>MD-2047</b></td>
+                                    <td class="patient"><b>Omar Hassan</b><small>PT-1092</small></td>
+                                    <td class="medicine"><b>Ceftriaxone 1g</b><small>Injection</small></td>
+                                    <td>Room 312</td>
+                                    <td>Today, 10:12 AM</td>
+                                    <td>5 min</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                    <td><button class="action" data-id="MD-2047">View details</button></td>
+                                </tr>
+
+                                <tr data-status="completed" data-date="today"
+                                    data-search="md-2046 mariam adel paracetamol 500mg room 208">
+                                    <td><b>MD-2046</b></td>
+                                    <td class="patient"><b>Mariam Adel</b><small>PT-1085</small></td>
+                                    <td class="medicine"><b>Paracetamol 500mg</b><small>Tablet</small></td>
+                                    <td>Room 208</td>
+                                    <td>Today, 09:55 AM</td>
+                                    <td>6 min</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                    <td><button class="action" data-id="MD-2046">View details</button></td>
+                                </tr>
+
+                                <tr data-status="pending" data-date="today"
+                                    data-search="md-2048 youssef ali amoxicillin 500mg room 415">
+                                    <td><b>MD-2048</b></td>
+                                    <td class="patient"><b>Youssef Ali</b><small>PT-1041</small></td>
+                                    <td class="medicine"><b>Amoxicillin 500mg</b><small>Capsule</small></td>
+                                    <td>Room 415</td>
+                                    <td>Today, 10:30 AM</td>
+                                    <td>In progress</td>
+                                    <td><span class="status pending">Pending</span></td>
+                                    <td><button class="action" data-id="MD-2048">View details</button></td>
+                                </tr>
+
+                                <tr data-status="failed" data-date="yesterday"
+                                    data-search="md-2045 nour ahmed vitamin c room 126">
+                                    <td><b>MD-2045</b></td>
+                                    <td class="patient"><b>Nour Ahmed</b><small>PT-1037</small></td>
+                                    <td class="medicine"><b>Vitamin C</b><small>Tablet</small></td>
+                                    <td>Room 126</td>
+                                    <td>Yesterday, 04:20 PM</td>
+                                    <td>—</td>
+                                    <td><span class="status failed">Failed</span></td>
+                                    <td><button class="action" data-id="MD-2045">View details</button></td>
+                                </tr>
+
+                                <tr data-status="completed" data-date="yesterday"
+                                    data-search="md-2044 omar hassan ibuprofen 200mg room 312">
+                                    <td><b>MD-2044</b></td>
+                                    <td class="patient"><b>Omar Hassan</b><small>PT-1092</small></td>
+                                    <td class="medicine"><b>Ibuprofen 200mg</b><small>Tablet</small></td>
+                                    <td>Room 312</td>
+                                    <td>Yesterday, 02:15 PM</td>
+                                    <td>7 min</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                    <td><button class="action" data-id="MD-2044">View details</button></td>
+                                </tr>
+
+                                <tr data-status="completed" data-date="yesterday"
+                                    data-search="md-2043 mariam adel saline solution room 208">
+                                    <td><b>MD-2043</b></td>
+                                    <td class="patient"><b>Mariam Adel</b><small>PT-1085</small></td>
+                                    <td class="medicine"><b>Saline Solution</b><small>IV</small></td>
+                                    <td>Room 208</td>
+                                    <td>Yesterday, 11:40 AM</td>
+                                    <td>8 min</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                    <td><button class="action" data-id="MD-2043">View details</button></td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty" id="empty">No delivery records found.</div>
+                    <div class="footer"><span>Demo records · Sample data only</span><span id="footerCount">Showing 6
+                            records</span></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const rows = [...document.querySelectorAll("#historyBody tr")];
+        const search = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+        const dateFilter = document.getElementById("dateFilter");
+
+        function filterRows() {
+            const query = search.value.toLowerCase().trim();
+            const status = statusFilter.value;
+            const date = dateFilter.value;
+            let count = 0;
+
+            rows.forEach(row => {
+                const matchesSearch = row.dataset.search.includes(query);
+                const matchesStatus = status === "all" || row.dataset.status === status;
+                const matchesDate = date === "all" || row.dataset.date === date;
+                const show = matchesSearch && matchesStatus && matchesDate;
+                row.style.display = show ? "" : "none";
+                if (show) count++;
+            });
+
+            document.getElementById("recordCount").textContent = count + " records";
+            document.getElementById("footerCount").textContent = "Showing " + count + " records";
+            document.getElementById("empty").style.display = count ? "none" : "block";
+        }
+
+        search.addEventListener("input", filterRows);
+        statusFilter.addEventListener("change", filterRows);
+        dateFilter.addEventListener("change", filterRows);
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            search.value = "";
+            statusFilter.value = "all";
+            dateFilter.value = "all";
+            filterRows();
+        });
+
+        document.querySelectorAll(".action").forEach(button => {
+            button.addEventListener("click", () => {
+                const row = button.closest("tr");
+                const cells = row.querySelectorAll("td");
+                alert(
+                    "Delivery Details\n" +
+                    "Task: " + button.dataset.id + "\n" +
+                    "Patient: " + cells[1].innerText.replace("\n", " - ") + "\n" +
+                    "Medicine: " + cells[2].innerText.replace("\n", " - ") + "\n" +
+                    "Destination: " + cells[3].innerText + "\n" +
+                    "Date: " + cells[4].innerText + "\n" +
+                    "Status: " + cells[6].innerText
+                );
+            });
+        });
+
+        filterRows();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cure U Bot | Robot Monitoring</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --navy: #102d50;
+            --blue: #2870f5;
+            --bg: #f3f7fb;
+            --text: #17263b;
+            --muted: #8290a1;
+            --line: #e7edf3;
+            --teal: #1aa99e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: Inter, Arial, sans-serif;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 208px;
+            background: var(--navy);
+            color: #d8e5f4;
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 22px 15px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 7px 35px;
+        }
+
+        .brand-mark {
+            width: 31px;
+            height: 31px;
+            border-radius: 10px;
+            background: #22b5c2;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: white;
+        }
+
+        .brand-sub {
+            font-size: 6px;
+            letter-spacing: 1.7px;
+            color: #8da9c8;
+            margin-top: 3px;
+        }
+
+        .nav-label {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: #7793b5;
+            font-weight: 700;
+            padding: 0 10px 12px;
+        }
+
+        .nav a {
+            height: 39px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 11px;
+            margin: 2px 0;
+            border-radius: 9px;
+            color: #b9cce1;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .nav a svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .nav a.active {
+            background: #1b416d;
+            color: white;
+            box-shadow: inset 2px 0 #3f8bff;
+        }
+
+        .nav a:hover {
+            background: #1b416d;
+        }
+
+        .count {
+            margin-left: auto;
+            background: #f05d69;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 6px;
+            font-size: 9px;
+        }
+
+        .side-bottom {
+            margin-top: auto;
+            border-top: 1px solid #244365;
+            padding-top: 12px;
+        }
+
+        .bot-chip {
+            background: #1b3a60;
+            border-radius: 9px;
+            padding: 11px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+
+        .bot-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #174f65;
+            color: #43c7c0;
+            display: grid;
+            place-items: center;
+        }
+
+        .bot-chip b {
+            display: block;
+            color: white;
+            font-size: 10px;
+        }
+
+        .bot-chip small {
+            font-size: 8px;
+            color: #9bb2cc;
+        }
+
+        .online-dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #2ac6a5;
+            margin-right: 4px;
+        }
+
+        .logout {
+            color: #a8bfd8;
+            text-decoration: none;
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            padding: 8px 10px;
+        }
+
+        .side-foot {
+            text-align: center;
+            color: #718aa9;
+            font-size: 8px;
+            margin-top: 18px;
+        }
+
+        /* MAIN HEADER */
+
+        .main {
+            margin-left: 208px;
+            width: calc(100% - 208px);
+        }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -.6px;
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #8b96a5;
+            margin-top: 7px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .lang,
+        .notification {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: #52647a;
+            font-size: 10px;
+        }
+
+        .notification {
+            position: relative;
+            padding: 7px;
+        }
+
+        .notification:after {
+            content: "";
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #e65c69;
+            border-radius: 50%;
+            right: 7px;
+            top: 6px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border-left: 1px solid var(--line);
+            padding-left: 14px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: #edf3ff;
+            color: #3475ed;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .profile b {
+            font-size: 10px;
+            display: block;
+        }
+
+        .profile small {
+            font-size: 8px;
+            color: #929cab;
+        }
+
+        /* PAGE CONTENT */
+
+        .content {
+            max-width: 1390px;
+            margin: auto;
+            padding: 20px 28px 30px;
+        }
+
+        .notice {
+            height: 34px;
+            border: 1px solid #dceafa;
+            background: #eff6ff;
+            border-radius: 7px;
+            color: #71839a;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            margin: 0 0 17px;
+        }
+
+        .notice svg {
+            width: 14px;
+            color: #4385ed;
+            margin-right: 8px;
+        }
+
+        .notice strong {
+            color: #49617e;
+            margin-left: 3px;
+        }
+
+        /* STATISTICS CARDS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            height: 73px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            gap: 11px;
+            box-shadow: 0 3px 12px #1a38500a;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+        }
+
+        .stat-icon svg {
+            width: 17px;
+        }
+
+        .mint {
+            background: #eaf9f6;
+            color: #1ba99b;
+        }
+
+        .pale-blue {
+            background: #eef5ff;
+            color: #4384ed;
+        }
+
+        .pale-yellow {
+            background: #fff8e9;
+            color: #dba63c;
+        }
+
+        .stat small {
+            display: block;
+            color: #8792a0;
+            font-size: 8px;
+            margin-bottom: 4px;
+        }
+
+        .stat b {
+            font-size: 12px;
+        }
+
+        .stat p {
+            font-size: 8px;
+            color: #8d99a6;
+            margin: 4px 0 0;
+        }
+
+        /* MAP AND DELIVERY */
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+            gap: 15px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #1a38500a;
+        }
+
+        .map-panel {
+            padding: 18px 16px 14px;
+            min-height: 486px;
+        }
+
+        .panel-head h2 {
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 0 7px;
+        }
+
+        .panel-head p {
+            font-size: 8px;
+            color: #8e99a6;
+            margin: 0 0 14px;
+        }
+
+        /* LIVE ROUTE MAP */
+
+        .map {
+            height: 356px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 9px;
+            border: 1px solid #edf1f5;
+            background-color: #f7fafc;
+            background-image:
+                linear-gradient(#e8eef3 1px, transparent 1px),
+                linear-gradient(90deg, #e8eef3 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        .room {
+            position: absolute;
+            top: 6%;
+            width: 86px;
+            height: 45px;
+            background: #fff;
+            border: 1px solid #dce3e9;
+            border-radius: 7px;
+            display: grid;
+            place-items: center;
+            font-size: 8px;
+            color: #536477;
+            box-shadow: 0 2px 7px #23384b0a;
+        }
+
+        .room.r1 {
+            left: 35%;
+        }
+
+        .room.r2 {
+            left: 53%;
+        }
+
+        .room.r3 {
+            right: 4%;
+            border-color: #a9c9f1;
+            color: #3977d8;
+            background: #f8fbff;
+        }
+
+        .room.r3 small {
+            font-size: 6px;
+            color: #4c83d8;
+            margin-top: -10px;
+        }
+
+        .route {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .route path {
+            fill: none;
+            stroke: #2c70f5;
+            stroke-width: 7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 2 15;
+        }
+
+        .route .future {
+            stroke: #cbd4de;
+        }
+
+        .station {
+            position: absolute;
+            left: 13%;
+            top: 69%;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #19aa9e;
+            border: 2px solid white;
+            box-shadow: 0 1px 4px #0002;
+        }
+
+        .robot {
+            position: absolute;
+            left: 51%;
+            top: 47%;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #286df2;
+            border: 3px solid #d8e6ff;
+            box-shadow: 0 0 0 5px #2b73f21c, 0 5px 12px #286df255;
+            z-index: 2;
+        }
+
+        .robot:after {
+            content: "";
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            right: 0;
+            top: 1px;
+            border-radius: 50%;
+            background: #37e2bb;
+            border: 1px solid white;
+        }
+
+        .destination {
+            position: absolute;
+            left: 84%;
+            top: 31%;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #286df2;
+            border: 2px solid #d8e6ff;
+        }
+
+        .legend {
+            position: absolute;
+            left: 15px;
+            bottom: 12px;
+            display: flex;
+            gap: 14px;
+            font-size: 7px;
+            color: #8190a0;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend i {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+            background: #19aa9e;
+        }
+
+        .legend .gray {
+            background: #cbd4de;
+        }
+
+        .legend .blue {
+            background: #286df2;
+        }
+
+        /* ACTIVE DELIVERY */
+
+        .delivery {
+            padding: 18px 16px;
+            min-height: 486px;
+        }
+
+        .task-id {
+            font-size: 8px;
+            color: #929dab;
+            margin-top: -2px;
+            margin-bottom: 14px;
+        }
+
+        .medicine {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #eef5ff;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .pill {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 9px;
+            color: #3678ec;
+            display: grid;
+            place-items: center;
+        }
+
+        .pill svg {
+            width: 15px;
+        }
+
+        .medicine small {
+            display: block;
+            font-size: 7px;
+            color: #8593a4;
+            margin-bottom: 4px;
+        }
+
+        .medicine b {
+            font-size: 9px;
+        }
+
+        .detail {
+            padding: 0 0 11px;
+            border-bottom: 1px solid #e9edf1;
+            margin-bottom: 10px;
+        }
+
+        .detail small {
+            display: block;
+            color: #8d98a5;
+            font-size: 8px;
+            margin-bottom: 5px;
+        }
+
+        .detail b {
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8px;
+            margin: 14px 0 8px;
+        }
+
+        .bar {
+            height: 6px;
+            background: #e9edf0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar span {
+            display: block;
+            width: 68%;
+            height: 100%;
+            background: linear-gradient(90deg, #19a99d, #4ac8aa);
+            border-radius: 10px;
+        }
+
+        .eta {
+            font-size: 7px;
+            color: #9aa4af;
+            margin: 13px 0 17px;
+        }
+
+        /* DELIVERY TIMELINE */
+
+        .timeline {
+            padding-left: 6px;
+        }
+
+        .step {
+            position: relative;
+            display: flex;
+            gap: 9px;
+            min-height: 42px;
+        }
+
+        .step:not(:last-child):before {
+            content: "";
+            position: absolute;
+            left: 6px;
+            top: 14px;
+            height: 28px;
+            border-left: 1px solid #dce4e9;
+        }
+
+        .check {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #1aa99e;
+            color: white;
+            display: grid;
+            place-items: center;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .check svg {
+            width: 9px;
+        }
+
+        .pending {
+            background: white;
+            border: 1.5px solid #d8e0e7;
+        }
+
+        .current {
+            background: white;
+            border: 3px solid #2c70f5;
+        }
+
+        .step b {
+            font-size: 8px;
+            display: block;
+            margin: 1px 0 4px;
+        }
+
+        .step small {
+            font-size: 7px;
+            color: #98a2ae;
+        }
+
+        .step.active b {
+            color: #286df2;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media(max-width: 1000px) {
+            .sidebar {
+                width: 185px;
+            }
+
+            .main {
+                margin-left: 185px;
+                width: calc(100% - 185px);
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .delivery {
+                min-height: auto;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 62px;
+                padding: 18px 8px;
+            }
+
+            .brand {
+                padding: 0 7px 28px;
+            }
+
+            .brand-name,
+            .brand-sub,
+            .nav-label,
+            .nav a span,
+            .bot-chip>div:last-child,
+            .logout span,
+            .side-foot {
+                display: none;
+            }
+
+            .brand-mark {
+                width: 34px;
+            }
+
+            .nav a {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .nav a svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .bot-chip {
+                justify-content: center;
+                padding: 8px 3px;
+            }
+
+            .main {
+                margin-left: 62px;
+                width: calc(100% - 62px);
+            }
+
+            .topbar {
+                padding: 0 13px;
+                height: 68px;
+            }
+
+            .page-title {
+                font-size: 16px;
+            }
+
+            .subtitle {
+                font-size: 8px;
+            }
+
+            .profile {
+                display: none;
+            }
+
+            .content {
+                padding: 14px 10px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .stat {
+                padding: 9px;
+                height: 67px;
+                gap: 7px;
+            }
+
+            .stat-icon {
+                width: 31px;
+                height: 31px;
+            }
+
+            .stat b {
+                font-size: 10px;
+            }
+
+            .map-panel {
+                padding: 14px 10px;
+                min-height: 430px;
+            }
+
+            .map {
+                height: 330px;
+            }
+
+            .room {
+                width: 66px;
+                font-size: 7px;
+            }
+
+            .delivery {
+                padding: 14px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-mark">+</div>
+                <div>
+                    <div class="brand-name">Cure U Bot</div>
+                    <div class="brand-sub">SMART MEDICINE DELIVERY</div>
+                </div>
+            </div>
+
+            <div class="nav-label">WORKSPACE</div>
+
+            <nav class="nav">
+                <a href="#"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+                <a href="#"><i data-lucide="clipboard-list"></i><span>Medication Tasks</span></a>
+                <a class="active" href="#"><i data-lucide="bot"></i><span>Robot Monitoring</span></a>
+                <a href="#"><i data-lucide="heart-pulse"></i><span>Patient Vital Signs</span></a>
+                <a href="#"><i data-lucide="bell"></i><span>Alerts</span><em class="count">3</em></a>
+                <a href="#"><i data-lucide="history"></i><span>Delivery History</span></a>
+            </nav>
+
+            <div class="side-bottom">
+
+                <div class="bot-chip">
+                    <div class="bot-icon">
+                        <i data-lucide="bot" style="width:17px"></i>
+                    </div>
+
+                    <div>
+                        <b>Cure U Bot 01</b>
+                        <small><span class="online-dot"></span>System online</small>
+                    </div>
+                </div>
+
+                <a class="logout" href="#">
+                    <i data-lucide="log-out" style="width:16px"></i>
+                    <span>Logout</span>
+                </a>
+
+                <div class="side-foot">
+                    Graduation Project · Demo v1.0
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- MAIN PAGE -->
+        <main class="main">
+
+            <!-- HEADER -->
+            <header class="topbar">
+
+                <div>
+                    <div class="page-title">Robot Monitoring</div>
+                    <div class="subtitle">
+                        Live simulated robot telemetry and route progress.
+                    </div>
+                </div>
+
+                <div class="top-actions">
+                    <button class="lang">عربية　 <b>€</b></button>
+
+                    <button class="notification">
+                        <i data-lucide="bell" style="width:15px"></i>
+                    </button>
+
+                    <div class="profile">
+                        <div class="avatar">NA</div>
+
+                        <div>
+                            <b>Dr. Nour Ali</b>
+                            <small>Hospital Staff</small>
+                        </div>
+
+                        <i data-lucide="chevron-right" style="width:14px"></i>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- CONTENT -->
+            <section class="content">
+
+                <div class="notice">
+                    <i data-lucide="alert-triangle"></i>
+                    Robot position and telemetry shown here are
+                    <strong>simulated demo data.</strong>
+                </div>
+
+                <!-- STATISTICS -->
+                <div class="stats">
+
+                    <div class="stat">
+                        <div class="stat-icon mint">
+                            <i data-lucide="wifi"></i>
+                        </div>
+
+                        <div>
+                            <small>Connection</small>
+                            <b id="connection">Connected</b>
+                            <p>Stable signal · 24 ms</p>
+                        </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-icon pale-blue">
+                            <i data-lucide="battery-full"></i>
+                        </div>
+
+                        <div>
+                            <small>Battery level</small>
+                            <b id="battery">78%</b>
+                            <p>Approx. 3h 12m remaining</p>
+                        </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-icon pale-yellow">
+                            <i data-lucide="bot"></i>
+                        </div>
+
+                        <div>
+                            <small>Operating state</small>
+                            <b id="state">Delivering</b>
+                            <p>Autonomous line following</p>
+                        </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-icon mint">
+                            <i data-lucide="check"></i>
+                        </div>
+
+                        <div>
+                            <small>Obstacle sensor</small>
+                            <b>Path clear</b>
+                            <p>No obstacle within 2.5 m</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- MAP AND DELIVERY -->
+                <div class="workspace">
+
+                    <!-- LIVE MAP -->
+                    <section class="panel map-panel">
+
+                        <div class="panel-head">
+                            <h2>Live Route Map</h2>
+                            <p>Floor 3 · East Wing</p>
+                        </div>
+
+                        <div class="map">
+
+                            <div class="room r1">Room 308</div>
+                            <div class="room r2">Room 310</div>
+
+                            <div class="room r3">
+                                Room 312
+                                <br>
+                                <small>Destination</small>
+                            </div>
+
+                            <svg class="route" viewBox="0 0 800 356" preserveAspectRatio="none">
+                                <path
+                                    d="M116 252 H290 Q300 252 300 242 V183 Q300 172 312 172 H445 Q460 172 460 157 V118 Q460 106 475 106 H675" />
+                                <path class="future" d="M460 157 V118 Q460 106 475 106 H675" />
+                            </svg>
+
+                            <div class="station"></div>
+                            <div class="robot" id="robot"></div>
+                            <div class="destination"></div>
+
+                            <div class="legend">
+                                <span><i></i>Station</span>
+                                <span><i class="gray"></i>Predefined track</span>
+                                <span><i class="blue"></i>Robot position</span>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- ACTIVE DELIVERY -->
+                    <section class="panel delivery">
+
+                        <div class="panel-head">
+                            <h2>Active Delivery</h2>
+                        </div>
+
+                        <div class="task-id">Task MD-2048</div>
+
+                        <div class="medicine">
+                            <div class="pill">
+                                <i data-lucide="pill"></i>
+                            </div>
+
+                            <div>
+                                <small>Medication</small>
+                                <b>Ceftriaxone 1g</b>
+                            </div>
+                        </div>
+
+                        <div class="detail">
+                            <small>Patient</small>
+                            <b>Omar Hassan · PT-1092</b>
+                        </div>
+
+                        <div class="detail">
+                            <small>Destination</small>
+                            <b>Room 312 · East Wing</b>
+                        </div>
+
+                        <div class="progress-head">
+                            <span>Delivery progress</span>
+                            <b id="progressText">68%</b>
+                        </div>
+
+                        <div class="bar">
+                            <span id="progressBar"></span>
+                        </div>
+
+                        <div class="eta">
+                            Estimated arrival in 4 minutes
+                        </div>
+
+                        <!-- TIMELINE -->
+                        <div class="timeline">
+
+                            <div class="step">
+                                <div class="check">
+                                    <i data-lucide="check"></i>
+                                </div>
+
+                                <div>
+                                    <b>Dispatched</b>
+                                    <small>10:23 AM</small>
+                                </div>
+                            </div>
+
+                            <div class="step">
+                                <div class="check">
+                                    <i data-lucide="check"></i>
+                                </div>
+
+                                <div>
+                                    <b>In transit</b>
+                                    <small>10:25 AM</small>
+                                </div>
+                            </div>
+
+                            <div class="step active">
+                                <div class="check current"></div>
+
+                                <div>
+                                    <b>Approaching room</b>
+                                    <small>In progress</small>
+                                </div>
+                            </div>
+
+                            <div class="step">
+                                <div class="check pending"></div>
+
+                                <div>
+                                    <b>Delivered</b>
+                                    <small>Pending</small>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Demo values only.
+        // Replace these values with data received from your backend API.
+
+        const demoData = {
+            connection: "Connected",
+            battery: 78,
+            state: "Delivering",
+            progress: 68
+        };
+
+        function renderDashboard(data) {
+
+            document.getElementById("connection").textContent =
+                data.connection;
+
+            document.getElementById("battery").textContent =
+                data.battery + "%";
+
+            document.getElementById("state").textContent =
+                data.state;
+
+            document.getElementById("progressText").textContent =
+                data.progress + "%";
+
+            document.getElementById("progressBar").style.width =
+                data.progress + "%";
+        }
+
+        renderDashboard(demoData);
+    </script>
+
+</body>
+
+</html>
